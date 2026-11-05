@@ -1,0 +1,277 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}EKEB — Электронное портфолио студента{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Навигация */
+    .nav-register {
+        background: transparent !important;
+        color: var(--red) !important;
+        border: none !important;
+        border-bottom: 1px solid var(--gold) !important;
+        padding: 9px 0 !important;
+    }
+    .eu-star {
+    color: #ffcc00 !important;
+    font-size: 25px !important;
+    line-height: 1;
+    }
+
+    .nav-register:hover {
+        background: transparent !important;
+        color: var(--red-dark) !important;
+    }
+
+    /* Новая композиция действий */
+    .hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        margin-top: 42px;
+    }
+
+    .create-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        color: var(--black);
+        font-size: 13px;
+        font-weight: 700;
+        transition: .25s;
+    }
+
+    .create-link:hover {
+        color: var(--red);
+    }
+
+    .create-link .arrow-circle {
+        width: 49px;
+        height: 49px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 1px solid var(--red);
+        border-radius: 50%;
+        color: var(--red);
+        font-size: 21px;
+        transition: .25s;
+    }
+
+    .create-link:hover .arrow-circle {
+        background: var(--red);
+        color: white;
+        transform: rotate(-45deg);
+    }
+
+    .action-divider {
+        width: 1px;
+        height: 38px;
+        background: var(--light-gray);
+    }
+
+    .login-prompt {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .login-prompt span {
+        color: var(--gray);
+        font-size: 10px;
+    }
+
+    .login-prompt a {
+        width: fit-content;
+        color: var(--red);
+        font-size: 12px;
+        font-weight: 700;
+        border-bottom: 1px solid var(--gold-light);
+        padding-bottom: 3px;
+    }
+
+    .login-prompt a:hover {
+        color: var(--red-dark);
+    }
+
+    @media (max-width: 560px) {
+        .hero-actions {
+            gap: 17px;
+            flex-wrap: wrap;
+        }
+
+        .create-link {
+            font-size: 12px;
+        }
+
+        .create-link .arrow-circle {
+            width: 43px;
+            height: 43px;
+        }
+
+        .action-divider {
+            display: none;
+        }
+
+        .login-prompt {
+            padding-left: 5px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="home-container">
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="eyebrow">
+                EKEB · STUDENT PORTFOLIO
+            </div>
+
+            <h1>
+                Твои достижения.<br>
+                Твоя <span>история.</span>
+            </h1>
+
+            <p class="hero-description">
+                Личное пространство для твоего развития.
+                Собирай достижения, сохраняй проекты,
+                представляй свои навыки и создавай историю
+                своего обучения.
+            </p>
+
+            <div class="hero-actions">
+
+                {% if user.is_authenticated %}
+
+                    <a href="{% url 'dashboard' %}" class="create-link">
+                        Открыть портфолио
+                        <span class="arrow-circle">↗</span>
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'register' %}" class="create-link">
+                        Создать портфолио
+                        <span class="arrow-circle">↗</span>
+                    </a>
+
+                    <div class="action-divider"></div>
+
+                    <div class="login-prompt">
+                        <span>Уже зарегистрирован?</span>
+                        <a href="{% url 'login' %}">Войти в аккаунт</a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <div class="hero-visual">
+
+            <div class="visual-top">
+                <span>SCARLET COLLECTION</span>
+                <span>№ 006</span>
+            </div>
+
+            <div class="visual-art">
+                <div class="art-circle"></div>
+                <div class="art-diamond"></div>
+                <div class="art-center">E</div>
+            </div>
+
+            <div class="visual-content">
+                <h2>
+                    Knowledge<br>
+                    is your legacy.
+                </h2>
+
+                <p>LEARN · CREATE · ACHIEVE</p>
+            </div>
+
+            <div class="visual-bottom">
+                <span>STUDENT PORTFOLIO / EKEB</span>
+                <span class="eu-star">★</span>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<section class="features-section">
+
+    <div class="home-container">
+
+        <div class="section-heading">
+
+            <div>
+                <div class="eyebrow">YOUR PERSONAL ARCHIVE</div>
+                <h2>История твоих достижений</h2>
+            </div>
+
+            <p class="section-caption">
+                Все результаты обучения собраны в одном
+                месте и доступны в любое время.
+            </p>
+
+        </div>
+
+
+        <div class="feature-grid">
+
+            <article class="feature-card">
+                <div class="feature-top">
+                    <span class="feature-number">01</span>
+                    <span class="feature-line"></span>
+                </div>
+                <h3>Достижения</h3>
+                <p>
+                    Сертификаты, дипломы, грамоты,
+                    олимпиады и участие в конкурсах.
+                </p>
+            </article>
+
+
+            <article class="feature-card">
+                <div class="feature-top">
+                    <span class="feature-number">02</span>
+                    <span class="feature-line"></span>
+                </div>
+                <h3>Проекты</h3>
+                <p>
+                    Учебные работы, собственные разработки
+                    и проекты, которыми ты гордишься.
+                </p>
+            </article>
+
+
+            <article class="feature-card">
+                <div class="feature-top">
+                    <span class="feature-number">03</span>
+                    <span class="feature-line"></span>
+                </div>
+                <h3>Навыки</h3>
+                <p>
+                    Твои знания, профессиональные компетенции
+                    и умения, полученные во время обучения.
+                </p>
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
