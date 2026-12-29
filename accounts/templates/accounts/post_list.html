@@ -1,0 +1,42 @@
+{% extends "accounts/base.html" %}
+{% block title %}Публикации портфолио — EKEB{% endblock %}
+{% block content %}
+<section class="item-page page-wrap post-page">
+    <header class="item-page__heading">
+        <div><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ / ЛЕНТА РАБОТ</p><h1>Публикации</h1><p class="post-page__intro">Показывай не только результат, но и процесс: прикрепляй фото, анимации GIF и короткие видео.</p></div>
+        <a class="button" href="{% url 'portfolio_post_create' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg>Новая публикация</a>
+    </header>
+    <form class="list-filters" method="get" role="search" aria-label="Поиск публикаций">
+        <label class="filter-search"><span>Поиск по заголовку и тексту</span><input type="search" name="q" value="{{ query }}" placeholder="Например, практика"></label>
+        <label><span>Категория</span><select name="category"><option value="">Все категории</option>{% for option in post_categories %}<option value="{{ option.value }}"{% if active_category == option.value %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
+        <label><span>Статус</span><select name="state"><option value="all"{% if post_state == 'all' %} selected{% endif %}>Все записи</option><option value="published"{% if post_state == 'published' %} selected{% endif %}>Опубликованные</option><option value="draft"{% if post_state == 'draft' %} selected{% endif %}>Черновики</option></select></label>
+        <label><span>Сортировать</span><select name="sort"><option value="newest"{% if sort_order == 'newest' %} selected{% endif %}>Сначала новые</option><option value="oldest"{% if sort_order == 'oldest' %} selected{% endif %}>Сначала старые</option><option value="title"{% if sort_order == 'title' %} selected{% endif %}>По названию</option></select></label>
+        <button class="button" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-search"></use></svg>Найти</button>
+        {% if query or active_category or post_state != 'all' or sort_order != 'newest' %}<a class="filter-reset" href="{% url 'portfolio_post_list' %}">Сбросить</a>{% endif %}
+    </form>
+    <p class="filter-summary">Найдено публикаций: {{ posts|length }}</p>
+    <div class="post-list">
+        {% for post in posts %}
+            <article class="post-card">
+                <div class="post-card__top"><span class="post-card__category">{{ post.get_category_display }}</span><time>{{ post.created_at|date:"d.m.Y" }}</time><span class="post-card__visibility">{% if post.is_published %}Опубликована{% else %}Черновик{% endif %}</span></div>
+                <h2>{{ post.title }}</h2>
+                {% if post.category == "music" %}<p class="album-meta">{% if post.artist_name %}<strong>{{ post.artist_name }}</strong>{% endif %}{% if post.release_year %}<span>{{ post.release_year }}</span>{% endif %}</p>{% endif %}
+                {% if post.body %}<p>{{ post.body|linebreaksbr }}</p>{% endif %}
+                {% if post.tag_list %}<ul class="tag-list" aria-label="Метки">{% for tag in post.tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}
+                {% if post.attachments.all %}<div class="post-media-grid">
+                    {% for attachment in post.attachments.all %}
+                        {% url 'portfolio_post_media' post.pk attachment.pk as media_url %}
+                        {% if attachment.kind == "video" %}<video controls preload="metadata"><source src="{{ media_url }}">Браузер не поддерживает воспроизведение этого видео.</video>
+                        {% elif attachment.kind == "audio" %}<div class="audio-track"><span class="audio-track__label">{% if attachment.track_number %}{{ attachment.track_number|stringformat:"02d" }} · {% endif %}{{ attachment.caption|default:post.title }}{% if attachment.duration_display %}<small>{{ attachment.duration_display }}</small>{% endif %}</span><audio controls preload="metadata"><source src="{{ media_url }}">Браузер не поддерживает воспроизведение аудио.</audio></div>
+                        {% else %}<figure><img src="{{ media_url }}" alt="{{ attachment.caption|default:post.title }}" loading="lazy">{% if attachment.caption %}<figcaption>{{ attachment.caption }}</figcaption>{% endif %}</figure>{% endif %}
+                    {% endfor %}
+                </div>{% endif %}
+                <div class="post-card__actions"><a href="{% url 'portfolio_post_update' post.pk %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-edit"></use></svg>Изменить</a><a href="{% url 'portfolio_post_delete' post.pk %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-delete"></use></svg>Удалить</a></div>
+            </article>
+        {% empty %}
+            <div class="post-empty"><svg class="ui-icon" aria-hidden="true"><use href="#icon-page"></use></svg><h2>Пока публикаций нет</h2><p>Добавь первую работу, заметку о процессе или фото с практики.</p><a class="button" href="{% url 'portfolio_post_create' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg>Создать публикацию</a></div>
+        {% endfor %}
+    </div>
+    <p class="post-page__tip">Чтобы показывать публикации на личной странице, открой «Страница и оформление» и добавь блок «Публикации».</p>
+</section>
+{% endblock %}

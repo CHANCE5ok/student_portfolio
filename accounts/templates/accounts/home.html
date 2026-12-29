@@ -1,277 +1,74 @@
-
 {% extends "accounts/base.html" %}
-
-{% block title %}EKEB — Электронное портфолио студента{% endblock %}
-
-{% block extra_css %}
-<style>
-    /* Навигация */
-    .nav-register {
-        background: transparent !important;
-        color: var(--red) !important;
-        border: none !important;
-        border-bottom: 1px solid var(--gold) !important;
-        padding: 9px 0 !important;
-    }
-    .eu-star {
-    color: #ffcc00 !important;
-    font-size: 25px !important;
-    line-height: 1;
-    }
-
-    .nav-register:hover {
-        background: transparent !important;
-        color: var(--red-dark) !important;
-    }
-
-    /* Новая композиция действий */
-    .hero-actions {
-        display: flex;
-        align-items: center;
-        gap: 32px;
-        margin-top: 42px;
-    }
-
-    .create-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 16px;
-        color: var(--black);
-        font-size: 13px;
-        font-weight: 700;
-        transition: .25s;
-    }
-
-    .create-link:hover {
-        color: var(--red);
-    }
-
-    .create-link .arrow-circle {
-        width: 49px;
-        height: 49px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        border: 1px solid var(--red);
-        border-radius: 50%;
-        color: var(--red);
-        font-size: 21px;
-        transition: .25s;
-    }
-
-    .create-link:hover .arrow-circle {
-        background: var(--red);
-        color: white;
-        transform: rotate(-45deg);
-    }
-
-    .action-divider {
-        width: 1px;
-        height: 38px;
-        background: var(--light-gray);
-    }
-
-    .login-prompt {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }
-
-    .login-prompt span {
-        color: var(--gray);
-        font-size: 10px;
-    }
-
-    .login-prompt a {
-        width: fit-content;
-        color: var(--red);
-        font-size: 12px;
-        font-weight: 700;
-        border-bottom: 1px solid var(--gold-light);
-        padding-bottom: 3px;
-    }
-
-    .login-prompt a:hover {
-        color: var(--red-dark);
-    }
-
-    @media (max-width: 560px) {
-        .hero-actions {
-            gap: 17px;
-            flex-wrap: wrap;
-        }
-
-        .create-link {
-            font-size: 12px;
-        }
-
-        .create-link .arrow-circle {
-            width: 43px;
-            height: 43px;
-        }
-
-        .action-divider {
-            display: none;
-        }
-
-        .login-prompt {
-            padding-left: 5px;
-        }
-    }
-</style>
-{% endblock %}
-
+{% block title %}EKEB — портфолио студентов{% endblock %}
 {% block content %}
-
-<div class="home-container">
-
-    <section class="hero">
-
-        <div class="hero-content">
-
-            <div class="eyebrow">
-                EKEB · STUDENT PORTFOLIO
-            </div>
-
-            <h1>
-                Твои достижения.<br>
-                Твоя <span>история.</span>
-            </h1>
-
-            <p class="hero-description">
-                Личное пространство для твоего развития.
-                Собирай достижения, сохраняй проекты,
-                представляй свои навыки и создавай историю
-                своего обучения.
-            </p>
-
-            <div class="hero-actions">
-
-                {% if user.is_authenticated %}
-
-                    <a href="{% url 'dashboard' %}" class="create-link">
-                        Открыть портфолио
-                        <span class="arrow-circle">↗</span>
-                    </a>
-
-                {% else %}
-
-                    <a href="{% url 'register' %}" class="create-link">
-                        Создать портфолио
-                        <span class="arrow-circle">↗</span>
-                    </a>
-
-                    <div class="action-divider"></div>
-
-                    <div class="login-prompt">
-                        <span>Уже зарегистрирован?</span>
-                        <a href="{% url 'login' %}">Войти в аккаунт</a>
-                    </div>
-
-                {% endif %}
-
-            </div>
-
+<div class="home-wrap home-composition">
+    <section class="home-lead" aria-labelledby="home-title">
+        <div class="home-lead__masthead">
+            <p class="eyebrow">ПОРТФОЛИО СТУДЕНТОВ КОЛЛЕДЖА</p>
+            <span class="home-edition">ЛОКАЛЬНЫЙ ПРОЕКТ <b>№ 01</b></span>
         </div>
-
-
-        <div class="hero-visual">
-
-            <div class="visual-top">
-                <span>SCARLET COLLECTION</span>
-                <span>№ 006</span>
+        <div class="home-lead__grid">
+            <div class="home-lead__main">
+                <h1 id="home-title">Твоя работа.<br><em>Твоя страница.</em></h1>
+                <p class="home-lead__intro">Собери проекты, достижения и навыки в одном месте. Выбери оформление и покажи портфолио преподавателю по одной ссылке.</p>
+                <div class="home-lead__actions">
+                    {% if user.is_authenticated %}
+                        <a class="home-primary-action" href="{% url 'page_studio' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-paint"></use></svg>Открыть редактор <span aria-hidden="true">↗</span></a>
+                        <a class="home-secondary-action" href="{% url 'dashboard' %}">В личный кабинет</a>
+                    {% else %}
+                        <a class="home-primary-action" href="{% url 'register' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg>Собрать портфолио <span aria-hidden="true">↗</span></a>
+                        <a class="home-secondary-action" href="{% url 'login' %}">Уже есть аккаунт? Войти</a>
+                    {% endif %}
+                </div>
+                <p class="home-guide-link"><a href="{% url 'presentation_guide' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-page"></use></svg>Путеводитель по сайту</a></p>
             </div>
-
-            <div class="visual-art">
-                <div class="art-circle"></div>
-                <div class="art-diamond"></div>
-                <div class="art-center">E</div>
-            </div>
-
-            <div class="visual-content">
-                <h2>
-                    Knowledge<br>
-                    is your legacy.
-                </h2>
-
-                <p>LEARN · CREATE · ACHIEVE</p>
-            </div>
-
-            <div class="visual-bottom">
-                <span>STUDENT PORTFOLIO / EKEB</span>
-                <span class="eu-star">★</span>
-            </div>
-
+            <aside class="home-start-card" aria-labelledby="start-title">
+                <div class="home-start-card__top"><span>КАК НАЧАТЬ</span><span>01—03</span></div>
+                <h2 id="start-title">Собери по частям</h2>
+                <ol class="home-start-steps">
+                    <li><span>01</span><div><strong>Заполни профиль</strong><small>Курс, навыки, коротко о себе</small></div></li>
+                    <li><span>02</span><div><strong>Добавь работы</strong><small>Проекты, достижения, фото и видео</small></div></li>
+                    <li><span>03</span><div><strong>Оформи страницу</strong><small>Цвета, блоки и свой рисунок</small></div></li>
+                </ol>
+                <p class="home-start-card__note"><svg class="ui-icon" aria-hidden="true"><use href="#icon-page"></use></svg>Можно менять и дополнять в любое время</p>
+            </aside>
         </div>
-
     </section>
 
+    <section class="demo-index" id="examples" aria-labelledby="demo-title">
+        <header class="demo-heading">
+            <span class="section-number">02</span>
+            <div class="demo-heading__title"><p class="eyebrow">ДЕМО-СТРАНИЦЫ / {{ demo_profiles|length|stringformat:"02d" }} НАЙДЕНО</p><h2 id="demo-title">Один колледж.<br><em>Разные страницы.</em></h2></div>
+            <p class="demo-heading__intro">Примеры вымышленные. Открой любой — посмотри, как тема, порядок блоков и работы меняют впечатление.</p>
+        </header>
+
+        <form class="list-filters demo-filters" method="get" role="search" aria-label="Поиск по примерам портфолио">
+            <label class="filter-search"><span>Имя, направление или описание</span><input type="search" name="q" value="{{ demo_query }}" placeholder="Например, иллюстрация"></label>
+            <label><span>Тема страницы</span><select name="theme"><option value="">Все темы</option>{% for value, label in demo_themes %}<option value="{{ value }}"{% if demo_theme == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            <button class="button" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-search"></use></svg>Найти</button>
+            {% if demo_query or demo_theme %}<a class="filter-reset" href="{% url 'home' %}">Сбросить</a>{% endif %}
+        </form>
+
+        <div class="demo-list">
+            {% for demo in demo_profiles %}
+                <a class="demo-card demo-card--{{ demo.page_theme }}{% if forloop.first %} demo-card--feature{% endif %}" href="{% url 'public_portfolio' demo.public_id %}">
+                    <div class="demo-card__image">
+                        {% if demo.photo %}<img src="{{ demo.photo.url }}" alt="Рабочие материалы из портфолио {{ demo.user.first_name }}" loading="lazy">{% else %}<span>{{ demo.user.first_name|first|upper }}</span>{% endif %}
+                        <span class="demo-card__number">{{ forloop.counter|stringformat:"02d" }}</span>
+                        <span class="demo-card__arrow" aria-hidden="true">↗</span>
+                    </div>
+                    <div class="demo-card__copy">
+                        {% if demo.specialty %}<p class="demo-card__specialty">{{ demo.specialty }}</p>{% endif %}
+                        <h3>{{ demo.user.first_name }} {{ demo.user.last_name }}</h3>
+                        <p class="demo-card__tagline">{{ demo.page_tagline }}</p>
+                        <span class="demo-card__theme">{{ demo.get_page_theme_display }}</span>
+                    </div>
+                </a>
+            {% empty %}
+                <p class="empty-note demo-empty">По этому запросу примеров нет. Измени поиск или <a href="{% url 'home' %}">покажи все страницы</a>.</p>
+            {% endfor %}
+        </div>
+        <p class="demo-footnote"><span>ПРИМЕРЫ ДЛЯ ОЗНАКОМЛЕНИЯ</span><span>ДАННЫЕ И ДОСТИЖЕНИЯ ВЫМЫШЛЕНЫ</span></p>
+    </section>
 </div>
-
-
-<section class="features-section">
-
-    <div class="home-container">
-
-        <div class="section-heading">
-
-            <div>
-                <div class="eyebrow">YOUR PERSONAL ARCHIVE</div>
-                <h2>История твоих достижений</h2>
-            </div>
-
-            <p class="section-caption">
-                Все результаты обучения собраны в одном
-                месте и доступны в любое время.
-            </p>
-
-        </div>
-
-
-        <div class="feature-grid">
-
-            <article class="feature-card">
-                <div class="feature-top">
-                    <span class="feature-number">01</span>
-                    <span class="feature-line"></span>
-                </div>
-                <h3>Достижения</h3>
-                <p>
-                    Сертификаты, дипломы, грамоты,
-                    олимпиады и участие в конкурсах.
-                </p>
-            </article>
-
-
-            <article class="feature-card">
-                <div class="feature-top">
-                    <span class="feature-number">02</span>
-                    <span class="feature-line"></span>
-                </div>
-                <h3>Проекты</h3>
-                <p>
-                    Учебные работы, собственные разработки
-                    и проекты, которыми ты гордишься.
-                </p>
-            </article>
-
-
-            <article class="feature-card">
-                <div class="feature-top">
-                    <span class="feature-number">03</span>
-                    <span class="feature-line"></span>
-                </div>
-                <h3>Навыки</h3>
-                <p>
-                    Твои знания, профессиональные компетенции
-                    и умения, полученные во время обучения.
-                </p>
-            </article>
-
-        </div>
-
-    </div>
-
-</section>
-
 {% endblock %}

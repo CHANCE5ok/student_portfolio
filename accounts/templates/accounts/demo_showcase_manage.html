@@ -1,0 +1,10 @@
+{% extends "accounts/base.html" %}
+{% block title %}Демо-профили — EKEB{% endblock %}
+{% block content %}
+<main class="page-wrap utility-page">
+  <p class="eyebrow">УПРАВЛЕНИЕ ПРИМЕРАМИ</p><h1>Демо-профили</h1>
+  <p>Здесь можно скрывать отдельные примеры с главной или восстановить стандартный набор. Восстановление обновляет только демонстрационные профили.</p>
+  <form method="post" class="restore-demo-form">{% csrf_token %}<input type="hidden" name="action" value="restore"><button type="submit" onclick="return confirm('Восстановить стандартные демо-профили?')">Восстановить демо-набор</button></form>
+  <div class="demo-manage-list">{% for profile in profiles %}<article><div><strong>{{ profile.user.get_full_name|default:profile.user.username }}</strong><span>{{ profile.page_theme }} · {{ profile.specialty|default:'Специальность не указана' }}</span></div><form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="profile_id" value="{{ profile.pk }}"><button type="submit">{% if profile.is_public %}Скрыть с главной{% else %}Показать на главной{% endif %}</button></form></article>{% empty %}<p>Демо-профилей не найдено.</p>{% endfor %}</div>
+</main>
+{% endblock %}

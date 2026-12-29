@@ -18,7 +18,7 @@ html {
 }
 
 body {
-    font-family: "Inter", sans-serif;
+    font-family: "Manrope", Arial, sans-serif;
     background: var(--background);
     color: var(--black);
     min-height: 100vh;
@@ -486,3 +486,4 @@ button {
         width: 100%;
     }
 }
+

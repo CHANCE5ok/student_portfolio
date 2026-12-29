@@ -1,0 +1,11 @@
+{% extends "accounts/base.html" %}
+{% block title %}Восстановление портфолио — EKEB{% endblock %}
+{% block content %}
+<main class="page-wrap utility-page">
+  <p class="eyebrow">РЕЗЕРВНАЯ КОПИЯ</p><h1>Вернуть портфолио из архива</h1>
+  <p>Выбери ZIP, который скачан из этого сайта. Восстановление объединяет записи: проекты, достижения и публикации с совпадающими названиями пропускаются, существующие остальные записи остаются.</p>
+  <p>Настройки профиля и оформления будут заменены данными из архива. Фотографии, документы и медиафайлы будут скопированы в личное хранилище.</p>
+  <form method="post" enctype="multipart/form-data" class="utility-form">{% csrf_token %}{{ form.as_p }}<button class="form-submit" type="submit">Проверить и восстановить</button></form>
+  <p><a href="{% url 'dashboard' %}">← Вернуться в кабинет</a></p>
+</main>
+{% endblock %}

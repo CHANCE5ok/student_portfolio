@@ -1,0 +1,34 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ title }} — EKEB{% endblock %}
+{% block content %}
+<section class="form-page page-wrap post-form-page">
+    <p class="eyebrow">ПУБЛИКАЦИИ / ПОРТФОЛИО</p>
+    <h1>{{ title }}</h1>
+    <p class="auth-description">Добавь описание, фото, видео или музыку. Для альбома выбери категорию «Музыка / альбом», укажи исполнителя и прикрепи обложку и треки — названия файлов станут подписями.</p>
+    <p class="music-form-hint"><svg class="ui-icon" aria-hidden="true"><use href="#icon-media"></use></svg>Музыка воспроизводится прямо на странице. Один аудиофайл — до 50 МБ; MP3, WAV, OGG, M4A, FLAC.</p>
+    <form method="post" enctype="multipart/form-data" class="portfolio-form post-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions"><button class="button" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-save"></use></svg>Сохранить публикацию</button><a class="quiet-link" href="{% url 'portfolio_post_list' %}">Назад к публикациям</a></div>
+    </form>
+    {% if post and post.attachments.exists %}
+        <section class="post-current-media"><h2>Прикреплённые материалы</h2>
+            <div class="post-media-grid">
+                {% for attachment in post.attachments.all %}
+                    {% url 'portfolio_post_media' post.pk attachment.pk as media_url %}
+                    <article>
+                        {% if attachment.kind == "video" %}<video controls preload="metadata"><source src="{{ media_url }}">Браузер не поддерживает воспроизведение этого видео.</video>
+                        {% elif attachment.kind == "audio" %}<div class="audio-track"><span class="audio-track__label">{% if attachment.track_number %}{{ attachment.track_number|stringformat:"02d" }} · {% endif %}{{ attachment.caption|default:post.title }}{% if attachment.duration_display %}<small>{{ attachment.duration_display }}</small>{% endif %}</span><audio controls preload="metadata"><source src="{{ media_url }}">Браузер не поддерживает воспроизведение аудио.</audio></div>
+                        {% else %}<img src="{{ media_url }}" alt="{{ attachment.caption|default:post.title }}" loading="lazy">{% endif %}
+                        <form method="post" action="{% url 'portfolio_post_media_delete' post.pk attachment.pk %}">{% csrf_token %}<button class="quiet-link" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-delete"></use></svg>Убрать вложение</button></form>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</section>
+<style>.music-form-hint{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.music-form-hint .ui-icon{color:var(--accent)}</style>
+<script>
+(()=>{const category=document.getElementById('id_category');const fields=['id_artist_name','id_release_year'].map(id=>document.getElementById(id)).filter(Boolean);const update=()=>fields.forEach(input=>{const row=input.closest('p');if(row)row.hidden=category.value!=='music'});if(category){category.addEventListener('change',update);update()}})();
+</script>{% endblock %}
+

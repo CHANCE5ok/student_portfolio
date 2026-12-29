@@ -1,0 +1,38 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ title }} — EKEB{% endblock %}
+{% block content %}
+<section class="item-page page-wrap">
+    <header class="item-page__heading">
+        <div><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h1>{{ title }}</h1></div>
+        <a class="button" href="{% url add_url %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg>Добавить</a>
+    </header>
+    <form class="list-filters" method="get" role="search" aria-label="Поиск: {{ title }}">
+        <label class="filter-search"><span>{{ search_label }}</span><input type="search" name="q" value="{{ query }}" placeholder="Введите часть названия"></label>
+        <label><span>{{ filter_label }}</span><select name="{{ filter_param }}"><option value="">Все</option>{% for option in filter_options %}<option value="{{ option.value }}"{% if active_filter == option.value %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
+        <label><span>Сортировать</span><select name="sort"><option value="newest"{% if sort_order == 'newest' %} selected{% endif %}>Сначала новые</option><option value="oldest"{% if sort_order == 'oldest' %} selected{% endif %}>Сначала старые</option><option value="title"{% if sort_order == 'title' %} selected{% endif %}>По названию</option></select></label>
+        <button class="button" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-search"></use></svg>Найти</button>
+        {% if query or active_filter or sort_order != 'newest' %}<a class="filter-reset" href="{{ request.path }}">Сбросить</a>{% endif %}
+    </form>
+    <p class="filter-summary">Показано записей: {{ items|length }}</p>
+    <div class="owned-items">
+        {% for item in items %}
+            <article class="owned-item">
+                {% if item.image %}<img class="owned-item__image" src="{{ item.image.url }}" alt="Изображение {{ item.title }}">{% endif %}
+                <div class="owned-item__body">
+                    {% if item.get_achievement_type_display %}<p class="owned-item__meta">{{ item.get_achievement_type_display }}{% if item.date_received %}, {{ item.date_received|date:"d.m.Y" }}{% endif %}</p>{% endif %}
+                    <h2>{{ item.title }}</h2>
+                    {% if item.description %}<p>{{ item.description|linebreaksbr }}</p>{% endif %}
+                    {% if item.technologies %}<p class="owned-item__meta">{{ item.technologies }}</p>{% endif %}
+                    {% if item.tag_list %}<ul class="tag-list" aria-label="Метки">{% for tag in item.tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}
+                    {% if item.document %}<a href="{{ item.document.url }}">Открыть документ ↗</a>{% endif %}
+                    {% if item.project_link %}<a href="{{ item.project_link }}" target="_blank" rel="noopener noreferrer">Открыть проект ↗</a>{% endif %}
+                    <div class="owned-item__actions">
+                        <a href="{% if kind == 'achievement' %}{% url 'achievement_update' item.pk %}{% else %}{% url 'project_update' item.pk %}{% endif %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-edit"></use></svg>Изменить</a>
+                        <a href="{% if kind == 'achievement' %}{% url 'achievement_delete' item.pk %}{% else %}{% url 'project_delete' item.pk %}{% endif %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-delete"></use></svg>Удалить</a>
+                    </div>
+                </div>
+            </article>
+        {% empty %}<p class="empty-note">Пока ничего не добавлено.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}

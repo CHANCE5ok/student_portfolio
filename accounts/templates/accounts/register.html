@@ -1,162 +1,26 @@
 {% extends "accounts/base.html" %}
-
-{% block title %}Регистрация — EduPortfolio{% endblock %}
-
-{% block extra_css %}
-
-<style>
-    .auth-wrapper {
-        max-width: 520px;
-        margin: 55px auto;
-        padding: 0 25px;
-    }
-
-    .auth-title {
-        font-size: 32px;
-        letter-spacing: -1.5px;
-        margin-bottom: 12px;
-    }
-
-    .auth-description {
-        color: #777;
-        font-size: 14px;
-        line-height: 1.7;
-        margin-bottom: 35px;
-    }
-
-    .form-group {
-        margin-bottom: 20px;
-    }
-
-    .form-group label {
-        display: block;
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 9px;
-    }
-
-    .form-input {
-        width: 100%;
-        height: 46px;
-        padding: 0 14px;
-        border: 1px solid #e5e5e5;
-        border-radius: 7px;
-        font-family: inherit;
-        font-size: 14px;
-        outline: none;
-        background: white;
-    }
-
-    .form-input:focus {
-        border-color: #2563eb;
-    }
-
-    select.form-input {
-        cursor: pointer;
-    }
-
-    .errorlist {
-        list-style: none;
-        color: #dc2626;
-        font-size: 12px;
-        margin-top: 7px;
-    }
-
-    .form-submit {
-        width: 100%;
-        margin-top: 10px;
-        height: 48px;
-    }
-
-    .auth-bottom {
-        text-align: center;
-        margin-top: 25px;
-        font-size: 13px;
-        color: #777;
-    }
-
-    .auth-bottom a {
-        color: #2563eb;
-        font-weight: 600;
-    }
-
-    .form-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-    }
-
-    @media (max-width: 500px) {
-        .form-row {
-            grid-template-columns: 1fr;
-            gap: 0;
-        }
-    }
-</style>
-
-{% endblock %}
-
+{% block title %}Создать портфолио — EKEB{% endblock %}
 {% block content %}
-
-<div class="auth-wrapper">
-
-    <h1 class="auth-title">Создать аккаунт</h1>
-
-    <p class="auth-description">
-        Зарегистрируйтесь на платформе EKEB
-        и создайте своё электронное портфолио.
-    </p>
-
-    <form method="post">
-
+<section class="auth-page page-wrap">
+    <p class="eyebrow">НОВАЯ УЧЁТНАЯ ЗАПИСЬ</p>
+    <h1>Создать портфолио</h1>
+    <p class="auth-description">После регистрации можно заполнить профиль, добавить работы и собрать публичную страницу.</p>
+    <form method="post" class="auth-form">
         {% csrf_token %}
-
         {% for field in form %}
-
             <div class="form-group">
-
-                <label for="{{ field.id_for_label }}">
-                    {{ field.label }}
-                </label>
-
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                 {% if field.name == "specialty" or field.name == "course" %}
-
-                    <select
-                        name="{{ field.name }}"
-                        id="{{ field.id_for_label }}"
-                        class="form-input"
-                    >
-                        {% for value, label in field.field.choices %}
-                            <option value="{{ value }}"
-                                {% if field.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
-                                {{ label }}
-                            </option>
-                        {% endfor %}
+                    <select name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-input">
+                        {% for value, label in field.field.choices %}<option value="{{ value }}"{% if field.value|stringformat:"s" == value|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endfor %}
                     </select>
-
-                {% else %}
-
-                    {{ field }}
-
-                {% endif %}
-
+                {% else %}{{ field }}{% endif %}
+                {% if field.help_text %}<p class="field-help">{{ field.help_text }}</p>{% endif %}
                 {{ field.errors }}
-
             </div>
-
         {% endfor %}
-
-        <button type="submit" class="btn btn-blue form-submit">
-            Зарегистрироваться
-        </button>
-
+        <button type="submit" class="button"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg>Зарегистрироваться</button>
     </form>
-
-    <div class="auth-bottom">
-        Уже есть аккаунт?
-        <a href="{% url 'login' %}">Войти</a>
-    </div>
-
-</div>
-
+    <p class="auth-switch">Уже зарегистрирован(а)? <a href="{% url 'login' %}">Войти</a></p>
+</section>
 {% endblock %}

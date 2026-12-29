@@ -1,0 +1,131 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ profile.page_title|default:profile.user.get_full_name|default:profile.user.username }} — EKEB{% endblock %}
+{% block content %}
+<main class="portfolio-page {{ theme_class }} {{ layout_class }}" style="{{ custom_style }}">
+    <header class="portfolio-heading">
+        {% if profile.is_demo %}<p class="example-label">Демонстрационная страница</p>{% endif %}
+        <div class="portfolio-heading__meta">
+            <span>{{ profile.specialty|default:"Студенческое портфолио" }}</span>
+            {% if profile.open_to_internships %}<span>ОТКРЫТ К СТАЖИРОВКАМ</span>{% endif %}
+        </div>
+        <div class="portfolio-heading__title">
+            <div>
+                {% if profile.page_tagline %}<p class="portfolio-tagline">{{ profile.page_tagline }}</p>{% endif %}
+                <h1>{{ profile.page_title|default:profile.user.get_full_name|default:profile.user.username }}</h1>
+            </div>
+            {% if profile.page_status %}<p class="portfolio-status">{{ profile.page_status }}</p>{% endif %}
+        </div>
+        {% if profile.course or profile.group_name or profile.city %}
+            <div class="portfolio-heading__details">
+                {% if profile.course %}<span>{{ profile.course }} курс</span>{% endif %}
+                {% if profile.group_name %}<span>Группа {{ profile.group_name }}</span>{% endif %}
+                {% if profile.city %}<span>{{ profile.city }}</span>{% endif %}
+            </div>
+        {% endif %}
+        <button class="portfolio-print" type="button" onclick="window.print()"><svg class="ui-icon" aria-hidden="true"><use href="#icon-print"></use></svg>Распечатать / сохранить PDF</button>
+    </header>
+
+    <div class="portfolio-sections">
+        {% for block in page_blocks %}
+            <section class="portfolio-section portfolio-section--{{ block.type }} portfolio-section--{{ block.width }}">
+                {% if block.type == "about" %}
+                    <div class="section-label"><span>Профиль</span><span>{{ profile.user.first_name }}</span></div>
+                    <div class="about-layout">
+                        {% if profile.photo %}
+                            <figure class="profile-photo"><img src="{{ profile.photo.url }}" alt="Фотография {{ profile.user.get_full_name }}"></figure>
+                        {% else %}
+                            <div class="profile-photo profile-photo--empty" aria-hidden="true">{{ profile.user.first_name|first|upper|default:profile.user.username|first|upper }}</div>
+                        {% endif %}
+                        <div class="about-copy">
+                            <h2>{{ block.title|default:"О себе" }}{% if profile.user.first_name %} — {{ profile.user.first_name }}{% endif %}</h2>
+                            <p>{{ profile.bio|default:"Описание пока не добавлено."|linebreaksbr }}</p>
+                        </div>
+                    </div>
+                {% elif block.type == "skills" %}
+                    <div class="section-label"><span>{{ block.title|default:"Навыки" }}</span><span>{{ profile.skills.count }}</span></div>
+                    <ul class="skill-list">
+                        {% for skill in profile.skills.all %}<li>{{ skill.name }}</li>{% empty %}<li class="empty-note">Навыки пока не добавлены.</li>{% endfor %}
+                    </ul>
+                {% elif block.type == "projects" %}
+                    <div class="section-label"><span>{{ block.title|default:"Проекты" }}</span><span>{{ profile.projects.count }}</span></div>
+                    <div class="project-list">
+                        {% for item in profile.projects.all %}
+                            <article class="project-entry">
+                                {% if item.cover_image %}<img class="project-entry__image" src="{{ item.cover_image.url }}" alt="Обложка проекта {{ item.title }}">{% endif %}
+                                <div class="project-entry__body">
+                                    <div class="project-entry__meta"><span>{{ item.get_zin_stamp_display }}</span><span>{{ forloop.counter|stringformat:"02d" }}</span></div>
+                                    <h2>{{ item.title }}</h2>
+                                    {% if item.description %}<p>{{ item.description|linebreaksbr }}</p>{% endif %}
+                                    {% if item.technologies %}<p class="project-entry__tools">{{ item.technologies }}</p>{% endif %}
+                                    {% if item.tag_list %}<ul class="tag-list" aria-label="Метки">{% for tag in item.tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}
+                                    {% if item.media.all %}<div class="project-media-gallery">{% for media in item.media.all %}{% url 'project_media_file' item.pk media.pk as media_url %}{% if media.kind == "video" %}<figure><video controls preload="metadata" playsinline aria-label="Видео проекта {{ item.title }}"><source src="{{ media_url }}">Браузер не поддерживает видео.</video>{% if media.caption %}<figcaption>{{ media.caption }}</figcaption>{% endif %}</figure>{% else %}<figure><img src="{{ media_url }}" alt="{{ media.caption|default:item.title }}" loading="lazy">{% if media.caption %}<figcaption>{{ media.caption }}</figcaption>{% endif %}</figure>{% endif %}{% endfor %}</div>{% endif %}
+                                    {% if item.project_link %}<a class="text-link" href="{{ item.project_link }}" target="_blank" rel="noopener noreferrer">Открыть работу <span aria-hidden="true">↗</span></a>{% endif %}
+                                </div>
+                            </article>
+                        {% empty %}<p class="empty-note">Проекты пока не добавлены.</p>{% endfor %}
+                    </div>
+                {% elif block.type == "achievements" %}
+                    <div class="section-label"><span>{{ block.title|default:"Достижения" }}</span><span>{{ profile.achievements.count }}</span></div>
+                    <div class="achievement-list">
+                        {% for item in profile.achievements.all %}
+                            <article class="achievement-entry"><p class="achievement-entry__meta">{{ item.get_achievement_type_display }}{% if item.date_received %}, {{ item.date_received|date:"d.m.Y" }}{% endif %}</p><h2>{{ item.title }}</h2>{% if item.description %}<p>{{ item.description|linebreaksbr }}</p>{% endif %}</article>
+                        {% empty %}<p class="empty-note">Достижения пока не добавлены.</p>{% endfor %}
+                    </div>
+                {% elif block.type == "posts" %}
+                    <div class="section-label"><span>{{ block.title|default:"Публикации" }}</span><span>{{ portfolio_posts|length }}</span></div>
+                    <div class="portfolio-post-list">
+                        {% for post in portfolio_posts %}
+                            <article class="portfolio-post">
+                                <header class="portfolio-post__meta"><span>{{ post.get_category_display }}</span><time>{{ post.created_at|date:"d.m.Y" }}</time></header>
+                                <h2>{{ post.title }}</h2>
+                                {% if post.category == "music" %}<p class="album-meta">{% if post.artist_name %}<strong>{{ post.artist_name }}</strong>{% endif %}{% if post.release_year %}<span>{{ post.release_year }}</span>{% endif %}</p>{% endif %}
+                                {% if post.body %}<p>{{ post.body|linebreaksbr }}</p>{% endif %}
+                                {% if post.tag_list %}<ul class="tag-list" aria-label="Метки">{% for tag in post.tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}
+                                {% if post.attachments.all %}<div class="portfolio-post__media">
+                                    {% for attachment in post.attachments.all %}
+                                        {% url 'portfolio_post_media' post.pk attachment.pk as media_url %}
+                                        {% if attachment.kind == "video" %}<video controls preload="metadata" playsinline aria-label="Видео: {{ post.title }}"><source src="{{ media_url }}">Браузер не поддерживает воспроизведение этого видео.</video>
+                                        {% elif attachment.kind == "audio" %}<div class="audio-track"><span class="audio-track__label">{% if attachment.track_number %}{{ attachment.track_number|stringformat:"02d" }} · {% endif %}{{ attachment.caption|default:post.title }}{% if attachment.duration_display %}<small>{{ attachment.duration_display }}</small>{% endif %}</span><audio controls preload="metadata" aria-label="{{ attachment.caption|default:post.title }}"><source src="{{ media_url }}">Браузер не поддерживает воспроизведение аудио.</audio></div>
+                                        {% else %}<figure><img src="{{ media_url }}" alt="{{ attachment.caption|default:post.title }}" loading="lazy">{% if attachment.caption %}<figcaption>{{ attachment.caption }}</figcaption>{% endif %}</figure>{% endif %}
+                                    {% endfor %}
+                                </div>{% endif %}
+                            </article>
+                        {% empty %}<p class="empty-note">Публикаций пока нет.</p>{% endfor %}
+                    </div>
+                {% elif block.type == "guestbook" %}
+                    <div class="section-label"><span>{{ block.title|default:"Гостевая книга" }}</span><span>Сообщения проходят проверку</span></div>
+                    <form method="post" class="guestbook-form">
+                        {% csrf_token %}
+                        <p class="guestbook-intro">Оставить сообщение</p>
+                        <div class="guestbook-fields">{{ guestbook_form.author_name }}{{ guestbook_form.message }}</div>
+                        {% if guestbook_form.errors %}<div class="guest-errors">{{ guestbook_form.errors }}</div>{% endif %}
+                        <button type="submit">Отправить сообщение</button>
+                    </form>
+                    <div class="guest-notes">
+                        {% for entry in guestbook_entries %}<article><div><strong>{{ entry.author_name }}</strong><time>{{ entry.created_at|date:"d.m.Y" }}</time><p>{{ entry.message|linebreaksbr }}</p></div></article>{% empty %}<p class="empty-note">Одобренных сообщений пока нет.</p>{% endfor %}
+                    </div>
+                {% elif block.type == "note" %}
+                    <div class="section-label"><span>Заметка</span></div><h2 class="hand-note">{{ block.title }}</h2><p>{{ block.content|linebreaksbr }}</p>
+                {% elif block.type == "link" %}
+                    <div class="section-label"><span>Ссылка</span></div><h2>{{ block.title }}</h2>{% if block.content %}<p>{{ block.content|linebreaksbr }}</p>{% endif %}{% if block.url %}<a class="text-link" href="{{ block.url }}" target="_blank" rel="noopener noreferrer">Открыть ссылку <span aria-hidden="true">↗</span></a>{% endif %}
+                {% elif block.type == "sticker" %}
+                    <p class="sticker-block">{{ block.content|default:block.title }}</p>
+                {% elif block.type == "canvas" %}
+                    {% if profile.page_art %}<figure class="canvas-art"><img src="{{ profile.page_art.url }}" alt="Рисунок{% if block.title %}: {{ block.title }}{% endif %}">{% if block.title %}<figcaption>{{ block.title }}</figcaption>{% endif %}</figure>{% endif %}
+                {% elif block.type == "divider" %}
+                    <div class="custom-divider"><span>{{ block.content|default:decoration }}</span></div>
+                {% endif %}
+            </section>
+        {% endfor %}
+    </div>
+
+    {% if profile.contact_email or profile.telegram_url or profile.github_url %}
+        <section class="portfolio-contact"><div class="section-label"><span>Контакты</span></div><div class="contact-links">
+            {% if profile.contact_email %}<a href="mailto:{{ profile.contact_email }}">{{ profile.contact_email }}</a>{% endif %}
+            {% if profile.telegram_url %}<a href="{{ profile.telegram_url }}" target="_blank" rel="noopener noreferrer">Telegram ↗</a>{% endif %}
+            {% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}
+        </div></section>
+    {% endif %}
+    <footer class="portfolio-footer"><span>EKEB / Публичное портфолио</span><span>{% if profile.page_title %}{{ profile.page_title }}{% elif profile.user.get_full_name %}{{ profile.user.get_full_name }}{% else %}Студенческое портфолио{% endif %}</span></footer>
+</main>
+{% endblock %}

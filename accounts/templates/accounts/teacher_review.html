@@ -1,0 +1,11 @@
+{% extends "accounts/base.html" %}
+{% block title %}Отзыв о портфолио — EKEB{% endblock %}
+{% block content %}
+<main class="page-wrap utility-page">
+  <p class="eyebrow">ЗАКРЫТАЯ ССЫЛКА ДЛЯ ПРЕПОДАВАТЕЛЯ</p>
+  <h1>Отзыв о портфолио {{ profile.user.get_full_name|default:profile.user.username }}</h1>
+  {% if profile.specialty %}<p>{{ profile.specialty }}{% if profile.course %} · {{ profile.course }} курс{% endif %}</p>{% endif %}
+  <section class="review-context"><h2>Материалы для просмотра</h2><h3>Проекты</h3><ul>{% for item in projects %}<li><strong>{{ item.title }}</strong>{% if item.description %} — {{ item.description|truncatechars:300 }}{% endif %}</li>{% empty %}<li>Проекты пока не добавлены.</li>{% endfor %}</ul><h3>Достижения</h3><ul>{% for item in achievements %}<li><strong>{{ item.title }}</strong>{% if item.description %} — {{ item.description|truncatechars:300 }}{% endif %}</li>{% empty %}<li>Достижения пока не добавлены.</li>{% endfor %}</ul></section>
+  <form method="post" class="utility-form">{% csrf_token %}{{ form.as_p }}<button class="form-submit" type="submit">Отправить отзыв</button></form>
+</main>
+{% endblock %}

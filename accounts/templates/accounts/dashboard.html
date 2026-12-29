@@ -1,264 +1,73 @@
 {% extends "accounts/base.html" %}
-
-{% block title %}Личный кабинет — EduPortfolio{% endblock %}
-
-{% block extra_css %}
-
-<style>
-    .dashboard {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 55px 25px;
-    }
-
-    .welcome {
-        margin-bottom: 40px;
-    }
-
-    .welcome h1 {
-        font-size: 32px;
-        letter-spacing: -1.5px;
-        margin-bottom: 10px;
-    }
-
-    .welcome p {
-        color: #777;
-        font-size: 14px;
-    }
-
-    .profile-card {
-        border: 1px solid #eeeeee;
-        border-radius: 12px;
-        padding: 30px;
-        display: flex;
-        align-items: center;
-        gap: 25px;
-        margin-bottom: 35px;
-    }
-
-    .avatar {
-        width: 85px;
-        height: 85px;
-        border-radius: 50%;
-        background: #f1f1f1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 27px;
-        font-weight: 600;
-        color: #777;
-        overflow: hidden;
-        flex-shrink: 0;
-    }
-
-    .avatar img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .profile-info h2 {
-        font-size: 21px;
-        margin-bottom: 7px;
-    }
-
-    .profile-info p {
-        color: #777;
-        font-size: 13px;
-        margin-bottom: 5px;
-    }
-
-    .stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
-        margin-bottom: 40px;
-    }
-
-    .stat-card {
-        border: 1px solid #eeeeee;
-        border-radius: 10px;
-        padding: 25px;
-    }
-
-    .stat-number {
-        font-size: 30px;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-
-    .stat-label {
-        color: #777;
-        font-size: 13px;
-    }
-
-    .section-title {
-        font-size: 20px;
-        margin-bottom: 18px;
-    }
-
-    .dashboard-links {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 15px;
-    }
-
-    .dashboard-link {
-        padding: 23px;
-        border: 1px solid #eeeeee;
-        border-radius: 10px;
-        transition: 0.2s;
-    }
-
-    .dashboard-link:hover {
-        border-color: #2563eb;
-    }
-
-    .dashboard-link h3 {
-        font-size: 15px;
-        margin-bottom: 8px;
-    }
-
-    .dashboard-link p {
-        font-size: 13px;
-        color: #777;
-    }
-
-    @media (max-width: 650px) {
-        .stats {
-            grid-template-columns: 1fr;
-        }
-
-        .dashboard-links {
-            grid-template-columns: 1fr;
-        }
-
-        .profile-card {
-            align-items: flex-start;
-        }
-    }
-</style>
-
-{% endblock %}
-
+{% block title %}Кабинет — EKEB{% endblock %}
 {% block content %}
+<div class="dashboard page-wrap">
+    <header class="dashboard-heading">
+        <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+        <h1>{{ user.first_name|default:user.username }}</h1>
+        <p>Профиль, проекты и настройки страницы.</p>
+        <a class="text-link dashboard-home-link" href="{% url 'home' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-home"></use></svg>На главную страницу</a>
+        <a class="text-link dashboard-home-link" href="{% url 'presentation_guide' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-page"></use></svg>Путеводитель по сайту</a>
+    </header>
 
-<div class="dashboard">
+    <section class="profile-progress" aria-labelledby="profile-progress-title">
+        <div class="profile-progress__heading"><div><p class="eyebrow">ПОДСКАЗКА</p><h2 id="profile-progress-title">Готовность портфолио</h2></div><strong>{{ profile_completion }}%</strong></div>
+        <progress max="100" value="{{ profile_completion }}" aria-label="Заполнение портфолио: {{ profile_completion }} процентов"></progress>
+        {% if profile_tasks_remaining %}
+            <p>Осталось заполнить: {{ profile_tasks_remaining }}</p>
+            <ul>{% for task in profile_tasks %}{% if not task.done %}<li><a href="{% url task.url %}">{{ task.label }} <span aria-hidden="true">↗</span></a></li>{% endif %}{% endfor %}</ul>
+        {% else %}<p>Основные разделы заполнены. Можно дополнять портфолио новыми работами.</p>{% endif %}
+    </section>
 
-    <div class="welcome">
-
-        <h1>
-            Добро пожаловать,
-            {{ user.first_name|default:user.username }}!
-        </h1>
-
-        <p>
-            Здесь находится ваше электронное портфолио.
-        </p>
-
-    </div>
-
-    <div class="profile-card">
-
-        <div class="avatar">
-
-            {% if profile.photo %}
-                <img src="{{ profile.photo.url }}" alt="Фото профиля">
-            {% else %}
-                {{ user.first_name|first|upper|default:user.username|first|upper }}
-            {% endif %}
-
+    <section class="dashboard-profile">
+        {% if profile.photo %}<img class="dashboard-avatar" src="{{ profile.photo.url }}" alt="Фотография профиля">
+        {% else %}<div class="dashboard-avatar dashboard-avatar--empty" aria-hidden="true">{{ user.first_name|first|upper|default:user.username|first|upper }}</div>{% endif %}
+        <div class="dashboard-profile__copy">
+            <h2>{{ user.last_name }} {{ user.first_name }} {{ profile.middle_name }}</h2>
+            <p>{{ profile.specialty|default:"Специальность не указана" }}</p>
+            <p>{% if profile.course %}{{ profile.course }} курс{% endif %}{% if profile.group_name %}{% if profile.course %}, {% endif %}группа {{ profile.group_name }}{% endif %}</p>
+            <p>{{ user.email }}</p>
         </div>
+        <a class="text-link" href="{% url 'profile_edit' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-edit"></use></svg>Редактировать профиль <span aria-hidden="true">↗</span></a>
+    </section>
 
-        <div class="profile-info">
+    <dl class="dashboard-counts">
+        <div><dt>Публикации</dt><dd>{{ posts_count }}</dd></div>
+        <div><dt>Проекты</dt><dd>{{ projects_count }}</dd></div>
+        <div><dt>Достижения</dt><dd>{{ achievements_count }}</dd></div>
+        <div><dt>Навыки</dt><dd>{{ skills_count }}</dd></div>
+    </dl>
 
-            <h2>
-                {{ user.last_name }}
-                {{ user.first_name }}
-                {{ profile.middle_name }}
-            </h2>
+    <section class="dashboard-quick" aria-label="Быстро добавить">
+        <span class="dashboard-quick__label">БЫСТРО ДОБАВИТЬ</span>
+        <a href="{% url 'portfolio_post_create' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-page"></use></svg>Публикацию</a>
+        <a href="{% url 'project_create' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-project"></use></svg>Проект</a>
+        <a href="{% url 'achievement_create' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-award"></use></svg>Достижение</a>
+    </section>
 
-            <p>
-                {{ profile.specialty|default:"Специальность не указана" }}
-            </p>
+    <section class="dashboard-navigation" aria-labelledby="dashboard-nav-title">
+        <div class="section-line-heading"><span class="section-number">01</span><h2 id="dashboard-nav-title">Управление портфолио</h2></div>
+        <nav class="dashboard-menu" aria-label="Управление портфолио">
+            <a href="{% url 'portfolio_post_list' %}"><span class="dashboard-menu__label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-page"></use></svg>Публикации</span><span>Текст, фотографии, GIF и видео ↗</span></a>
+            <a href="{% url 'page_studio' %}"><span class="dashboard-menu__label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-paint"></use></svg>Страница и оформление</span><span>Палитра, рисунок и блоки ↗</span></a>
+            <a href="{% url 'project_list' %}"><span class="dashboard-menu__label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-project"></use></svg>Проекты</span><span>Добавить или изменить работы ↗</span></a>
+            <a href="{% url 'achievement_list' %}"><span class="dashboard-menu__label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-award"></use></svg>Достижения</span><span>Дипломы и документы ↗</span></a>
+            <a href="{% url 'profile_edit' %}"><span class="dashboard-menu__label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-profile"></use></svg>Профиль и навыки</span><span>Обновить сведения ↗</span></a>
+        </nav>
+    </section>
 
-            <p>
-                {% if profile.course %}
-                    {{ profile.course }} курс
-                {% endif %}
-
-                {% if profile.group_name %}
-                    · Группа {{ profile.group_name }}
-                {% endif %}
-            </p>
-
-            <p>
-                {{ user.email }}
-            </p>
-
+    <section class="dashboard-tools">
+        <div class="section-line-heading"><span class="section-number">02</span><h2>Сдать и сохранить</h2></div>
+        <div class="dashboard-tool-links">
+            <a href="{% url 'export_portfolio' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-archive"></use></svg><span><strong>Скачать архив портфолио</strong><span>PDF, резервная копия данных и оригиналы файлов</span></span></a>
+            <a href="{% url 'backup_restore' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-history"></use></svg><span><strong>Восстановить архив</strong><span>Добавит отсутствующие записи и вернёт настройки профиля</span></span></a>
+            <a href="{% url 'media_library' %}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-media"></use></svg><span><strong>Медиатека</strong><span>Подписи, обложки и порядок вложений</span></span></a>
         </div>
-
-    </div>
-
-    <div class="stats">
-
-        <div class="stat-card">
-            <div class="stat-number">
-                {{ achievements_count }}
-            </div>
-            <div class="stat-label">
-                Достижения
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-number">
-                {{ projects_count }}
-            </div>
-            <div class="stat-label">
-                Проекты
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-number">
-                {{ skills_count }}
-            </div>
-            <div class="stat-label">
-                Навыки
-            </div>
-        </div>
-
-    </div>
-
-    <h2 class="section-title">
-        Моё портфолио
-    </h2>
-
-    <div class="dashboard-links">
-
-        <a href="#" class="dashboard-link">
-            <h3>Мой профиль →</h3>
-            <p>Редактирование личной информации.</p>
-        </a>
-
-        <a href="#" class="dashboard-link">
-            <h3>Достижения →</h3>
-            <p>Грамоты, дипломы и сертификаты.</p>
-        </a>
-
-        <a href="#" class="dashboard-link">
-            <h3>Мои проекты →</h3>
-            <p>Учебные и личные работы.</p>
-        </a>
-
-        <a href="#" class="dashboard-link">
-            <h3>Мои навыки →</h3>
-            <p>Профессиональные компетенции.</p>
-        </a>
-
-    </div>
-
+        <div class="teacher-share"><div><p class="eyebrow"><svg class="ui-icon" aria-hidden="true"><use href="#icon-review"></use></svg> ЗАКРЫТЫЙ ОТЗЫВ ПРЕПОДАВАТЕЛЯ</p><p>Передай эту ссылку преподавателю. Любой, у кого она есть, сможет оставить отзыв.</p><input id="teacher-review-link" readonly value="{{ review_url }}" aria-label="Закрытая ссылка для отзыва"></div><button type="button" id="copy-review-link"><svg class="ui-icon" aria-hidden="true"><use href="#icon-archive"></use></svg>Скопировать ссылку</button><form method="post" action="{% url 'rotate_review_link' %}">{% csrf_token %}<button type="submit" onclick="return confirm('Старая ссылка перестанет работать. Создать новую?')"><svg class="ui-icon" aria-hidden="true"><use href="#icon-history"></use></svg>Обновить ссылку</button></form></div>
+        {% if recent_reviews %}<div class="review-inbox"><h3>Отзывы преподавателей{% if unread_reviews_count %} · {{ unread_reviews_count }} новых{% endif %}</h3>{% for review in recent_reviews %}<article><header><strong>{{ review.reviewer_name }}</strong><span>{{ review.average_score }} / 5</span><time>{{ review.created_at|date:"d.m.Y H:i" }}</time></header><p>{{ review.comment|linebreaksbr }}</p>{% if not review.is_read %}<form method="post" action="{% url 'mark_review_read' review.pk %}">{% csrf_token %}<button type="submit">Отметить прочитанным</button></form>{% endif %}</article>{% endfor %}</div>{% endif %}
+    </section>
+    {% if user.is_staff %}<section class="dashboard-tools"><div class="section-line-heading"><span class="section-number">03</span><h2>Демо-материалы</h2></div><p>Управление примерами доступно администратору.</p><a class="text-link" href="{% url 'demo_showcase_manage' %}">Открыть управление демо-профилями ↗</a></section>{% endif %}
+    <p class="visibility-line">{% if profile.is_public %}Страница опубликована. <a href="{% url 'public_portfolio' profile.public_id %}">Открыть её ↗</a>{% else %}Страница скрыта. Включить публикацию можно в настройках профиля.{% endif %}</p>
+    <script>(()=>{const b=document.getElementById('copy-review-link'),i=document.getElementById('teacher-review-link');if(b&&i)b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(i.value);b.textContent='Ссылка скопирована'}catch{i.select();document.execCommand('copy');b.textContent='Ссылка скопирована'}setTimeout(()=>b.textContent='Скопировать ссылку',1800)})})();</script>
 </div>
-
 {% endblock %}

@@ -1,0 +1,55 @@
+{% extends "accounts/base.html" %}
+{% block title %}Медиатека — EKEB{% endblock %}
+{% block content %}
+<section class="page-wrap media-library-page">
+    <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ / МАТЕРИАЛЫ</p>
+    <h1>Медиатека портфолио</h1>
+    <p class="auth-description">Подписывай файлы, меняй порядок и выбирай обложку проекта. Основное изображение проекта меняется в его карточке.</p>
+    <p><a class="text-link" href="{% url 'dashboard' %}">← Вернуться в кабинет</a></p>
+    <h2>Проекты</h2>
+    {% for project in projects %}
+        <section class="media-group"><header><h3>{{ project.title }}</h3><a class="text-link" href="{% url 'project_update' project.pk %}">Изменить проект ↗</a></header>
+            {% if project.image %}<p class="media-cover-note">Основная обложка: {{ project.image.name|cut:"projects/" }}</p>{% endif %}
+            <div class="media-library-grid">
+                {% for media in project.media.all %}
+                    <article class="media-library-item">
+                        {% url 'project_media_file' project.pk media.pk as media_url %}
+                        {% if media.kind == "video" %}<video controls preload="metadata"><source src="{{ media_url }}"></video>{% else %}<img src="{{ media_url }}" alt="{{ media.caption|default:project.title }}" loading="lazy">{% endif %}
+                        {% if media.is_cover %}<strong class="media-cover-badge">Обложка</strong>{% endif %}
+                        <form method="post" action="{% url 'media_library_action' 'project' media.pk 'caption' %}" class="media-caption-form">{% csrf_token %}<label>Подпись<input name="caption" maxlength="180" value="{{ media.caption }}"></label><button type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-save"></use></svg>Сохранить подпись</button></form>
+                        <div class="media-item-actions">
+                            <form method="post" action="{% url 'media_library_action' 'project' media.pk 'up' %}">{% csrf_token %}<button type="submit" aria-label="Переместить выше"><svg class="ui-icon" aria-hidden="true"><use href="#icon-up"></use></svg></button></form>
+                            <form method="post" action="{% url 'media_library_action' 'project' media.pk 'down' %}">{% csrf_token %}<button type="submit" aria-label="Переместить ниже"><svg class="ui-icon" aria-hidden="true"><use href="#icon-down"></use></svg></button></form>
+                            {% if media.kind == "image" and not media.is_cover %}<form method="post" action="{% url 'media_library_action' 'project' media.pk 'cover' %}">{% csrf_token %}<button type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-eye"></use></svg>Сделать обложкой</button></form>{% endif %}
+                            <form method="post" action="{% url 'media_library_action' 'project' media.pk 'delete' %}" onsubmit="return confirm('Удалить этот файл проекта?')">{% csrf_token %}<button class="danger" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-delete"></use></svg>Удалить</button></form>
+                        </div>
+                    </article>
+                {% empty %}<p class="empty-note">Дополнительных файлов пока нет. Добавь фото или видео в форме проекта.</p>{% endfor %}
+            </div>
+        </section>
+    {% empty %}<p class="empty-note">Проектов пока нет.</p>{% endfor %}
+    <h2>Публикации</h2>
+    {% for post in posts %}
+        {% if post.attachments.exists %}<section class="media-group"><header><h3>{{ post.title }}</h3><a class="text-link" href="{% url 'portfolio_post_update' post.pk %}">Изменить публикацию ↗</a></header>
+            <div class="media-library-grid">
+                {% for media in post.attachments.all %}
+                    {% url 'portfolio_post_media' post.pk media.pk as media_url %}
+                    <article class="media-library-item">
+                        {% if media.kind == "video" %}<video controls preload="metadata"><source src="{{ media_url }}"></video>{% elif media.kind == "audio" %}<div class="audio-track"><span>{{ media.caption|default:post.title }}</span><audio controls preload="metadata"><source src="{{ media_url }}"></audio></div>{% else %}<img src="{{ media_url }}" alt="{{ media.caption|default:post.title }}" loading="lazy">{% endif %}
+                        <form method="post" action="{% url 'media_library_action' 'post' media.pk 'caption' %}" class="media-caption-form">{% csrf_token %}<label>Подпись<input name="caption" maxlength="180" value="{{ media.caption }}"></label><button type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-save"></use></svg>Сохранить подпись</button></form>
+                        {% if media.kind == "audio" %}<form method="post" action="{% url 'media_library_action' 'post' media.pk 'track' %}" class="track-meta-form">{% csrf_token %}<label>№ трека<input type="number" name="track_number" min="1" max="999" value="{{ media.track_number|default_if_none:'' }}" required></label><label>Длительность<input type="text" name="duration" value="{{ media.duration_display }}" placeholder="3:42" pattern="[0-9]{1,3}:[0-5][0-9]|[0-9]{1,2}:[0-5][0-9]:[0-5][0-9]" required></label><button type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-save"></use></svg>Сохранить трек</button></form>{% endif %}
+                        <div class="media-item-actions">
+                            <form method="post" action="{% url 'media_library_action' 'post' media.pk 'up' %}">{% csrf_token %}<button type="submit" aria-label="Переместить выше"><svg class="ui-icon" aria-hidden="true"><use href="#icon-up"></use></svg></button></form>
+                            <form method="post" action="{% url 'media_library_action' 'post' media.pk 'down' %}">{% csrf_token %}<button type="submit" aria-label="Переместить ниже"><svg class="ui-icon" aria-hidden="true"><use href="#icon-down"></use></svg></button></form>
+                            <form method="post" action="{% url 'media_library_action' 'post' media.pk 'delete' %}" onsubmit="return confirm('Удалить это вложение?')">{% csrf_token %}<button class="danger" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-delete"></use></svg>Удалить</button></form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>{% endif %}
+    {% empty %}<p class="empty-note">Публикаций пока нет.</p>{% endfor %}
+</section>
+<style>
+.media-library-page{padding-top:42px;padding-bottom:60px}.media-library-page>h2{margin-top:30px;border-bottom:1px solid var(--ink);padding-bottom:9px}.media-group{padding:18px 0;border-bottom:1px solid var(--line)}.media-group>header{display:flex;justify-content:space-between;align-items:center;gap:12px}.media-group h3{margin:0;font-size:20px}.media-cover-note{color:var(--muted);font-size:11px}.media-library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.media-library-item{position:relative;min-width:0;border:1px solid var(--line-dark);padding:10px;background:var(--paper-white)}.media-library-item>img,.media-library-item>video{display:block;width:100%;height:180px;object-fit:contain;background:#e8e6e0}.media-cover-badge{position:absolute;top:14px;left:14px;background:#9e1b32;color:white;padding:4px 7px;font-size:10px}.media-caption-form label{display:grid;gap:5px;margin:10px 0;color:var(--muted);font-size:11px}.media-caption-form input{min-width:0;width:100%;border:1px solid var(--line-dark);padding:8px;font:12px Manrope,Arial,sans-serif}.media-caption-form button,.media-item-actions button{border:1px solid var(--line-dark);background:white;color:var(--ink);padding:7px 9px;cursor:pointer;font:11px Manrope,Arial,sans-serif}.media-item-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.media-item-actions form{margin:0}.media-item-actions .danger{color:#9e1b32;border-color:#9e1b32}@media(max-width:760px){.media-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.media-library-grid{grid-template-columns:1fr}.media-group>header{align-items:start;flex-direction:column}}
+</style>
+{% endblock %}

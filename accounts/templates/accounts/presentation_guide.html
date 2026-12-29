@@ -1,0 +1,41 @@
+{% extends "accounts/base.html" %}
+{% block title %}Путеводитель — EKEB{% endblock %}
+{% block content %}
+<article class="presentation-guide page-wrap">
+    <header class="presentation-guide__intro">
+        <p class="eyebrow">ПУТЕВОДИТЕЛЬ / 5–7 МИНУТ</p>
+        <h1>Портфолио<br><em>в действии</em></h1>
+        <p>Короткий маршрут по сайту: готовые страницы, личный кабинет, редактор и инструменты обратной связи. Все примеры студентов вымышленные.</p>
+        <a class="home-primary-action" href="{% url 'home' %}#examples"><svg class="ui-icon" aria-hidden="true"><use href="#icon-eye"></use></svg>Смотреть примеры страниц ↗</a>
+    </header>
+
+    <section class="presentation-guide__section">
+        <div class="section-line-heading"><span class="section-number">01</span><h2>Разные портфолио</h2></div>
+        <p>На главной странице откройте несколько примеров: у них отличаются палитры, компоновка, авторские рисунки и материалы.</p>
+        <ul><li>Мира — тёмный эмо-зин.</li><li>Илья — яркая страница о разработке игр.</li><li>Соня — спокойный дневник с фотографиями.</li><li>Яна и Рома — страницы с рисунками, созданными в Paint редактора.</li></ul>
+        <a class="text-link" href="{% url 'home' %}#examples">Открыть каталог примеров ↗</a>
+    </section>
+
+    <section class="presentation-guide__section">
+        <div class="section-line-heading"><span class="section-number">02</span><h2>Заполнение портфолио</h2></div>
+        <p>Войдите в аккаунт студента и покажите кабинет. Оттуда открываются все разделы:</p>
+        <ol><li><strong>Профиль и навыки:</strong> ФИО, фото, специальность, курс, группа, биография и контакты.</li><li><strong>Проекты и достижения:</strong> отдельные формы добавления, редактирования и удаления; к проекту можно приложить фото или видео, к достижению — документ.</li><li><strong>Публикации:</strong> записи о процессе с фотографиями, GIF и видео; категория «Музыка» поддерживает альбомы и аудиотреки.</li></ol>
+        {% if user.is_authenticated %}<a class="text-link" href="{% url 'dashboard' %}">Открыть кабинет ↗</a>{% else %}<a class="text-link" href="{% url 'login' %}">Войти в кабинет ↗</a>{% endif %}
+    </section>
+
+    <section class="presentation-guide__section">
+        <div class="section-line-heading"><span class="section-number">03</span><h2>Своя композиция</h2></div>
+        <p>В «Страница и оформление» можно собрать порядок секций, поменять тему и цвета, добавить личные заметки, ссылки и стикеры. Встроенный холст позволяет рисовать кистью, ластиком и фигурами, отменять действия и сохранять рисунок на странице.</p>
+        {% if user.is_authenticated %}<a class="text-link" href="{% url 'page_studio' %}">Открыть редактор страницы ↗</a>{% else %}<span class="quiet-link">Для показа редактора войдите в кабинет студента.</span>{% endif %}
+    </section>
+
+    <section class="presentation-guide__section">
+        <div class="section-line-heading"><span class="section-number">04</span><h2>Поделиться страницей и получить отзыв</h2></div>
+        <p>Опубликуйте профиль и откройте публичную страницу. Личные телефон и email аккаунта не показываются. Для обратной связи кабинет создаёт отдельную ссылку на форму отзыва с оценками и комментарием.</p>
+        <p>В разделе «Сдать и сохранить» можно скачать архив с PDF, данными и файлами или восстановить портфолио из такого архива.</p>
+        <p class="presentation-guide__tip"><svg class="ui-icon" aria-hidden="true"><use href="#icon-review"></use></svg>Показывайте только демонстрационные данные. Для сдачи своей работы замените их собственными сведениями и проверьте публичность страницы.</p>
+    </section>
+
+    <footer class="presentation-guide__footer"><a class="text-link" href="{% url 'home' %}">← Вернуться на главную</a><span>ПУТЕВОДИТЕЛЬ · EKEB</span></footer>
+</article>
+{% endblock %}
